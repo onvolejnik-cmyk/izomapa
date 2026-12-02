@@ -44,3 +44,16 @@ function ip_key(string $ip): string {
     return bin2hex(substr($b, 0, 8)) . '::/64';                              // IPv6 jako celá /64
 }
 function sha(string $s): string { return substr(hash('sha256', $s), 0, 24); }
+
+/** počítadlo návštěv: data/visits.php, jen součty po dnech (otisk návštěvníka se drží jen do konce dne) */
+function with_visits(callable $fn): mixed {
+    init_data();
+    $f = DATA_DIR . '/visits.php';
+    $lock = fopen(DATA_DIR . '/lock', 'c'); flock($lock, LOCK_EX);
+    $d = ['days' => [], 'seen' => ['day' => '', 'h' => []]];
+    if (file_exists($f)) { $t = file_get_contents($f); $d = json_decode(substr($t, strpos($t, "\n") + 1), true) ?: $d; }
+    $res = $fn($d);
+    file_put_contents($f, "<?php exit; ?>\n" . json_encode($d, JSON_UNESCAPED_UNICODE), LOCK_EX);
+    flock($lock, LOCK_UN); fclose($lock);
+    return $res;
+}

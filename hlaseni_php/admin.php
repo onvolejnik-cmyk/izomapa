@@ -71,6 +71,24 @@ if ($a === 'status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     with_reports(function (&$rows) use ($d) { foreach ($rows as &$r) if ($r['target'] === (string)($d['target'] ?? '')) $r['status'] = $d['status']; });
     jout(['ok' => true]);
 }
+if ($a === 'stats') {                                  // statistika návštěv
+    $d = with_visits(function (&$d) { return $d; });
+    $days = $d['days']; krsort($days);
+    $sum = fn(int $n, string $k) => array_sum(array_map(fn($x) => $x[$k], array_slice($days, 0, $n)));
+    $ref = [];
+    foreach (array_slice($days, 0, 30) as $x) foreach ($x['r'] as $h => $n) $ref[$h] = ($ref[$h] ?? 0) + $n;
+    arsort($ref);
+    $e = fn($t) => htmlspecialchars((string)$t, ENT_QUOTES);
+    $o = '<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Statistika návštěv</title><style>body{font:15px system-ui;background:#1b2333;color:#e9e6dc;max-width:760px;margin:0 auto;padding:16px}a{color:#f2c66d}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px;border-bottom:1px solid #3a4660}</style><body><p><a href="admin.php">Hlášení</a> | <a href="admin.php?a=logout">Odhlásit</a></p><h1>Statistika návštěv</h1><p>Počítají se jen návštěvy z prohlížečů, roboty program vynechává. Unikátní znamená jeden návštěvník za den, zjištěný z nevratného otisku, který se po půlnoci maže.</p><table><tr><th>Období</th><th>Návštěvy</th><th>Unikátní</th><th>Mobil</th><th>Počítač</th></tr>';
+    foreach ([['Dnes', 1], ['Posledních 7 dní', 7], ['Posledních 30 dní', 30], ['Celkem', 400]] as [$l, $n])
+        $o .= '<tr><td>' . $l . '</td><td>' . $sum($n, 'v') . '</td><td>' . $sum($n, 'u') . '</td><td>' . $sum($n, 'm') . '</td><td>' . $sum($n, 'p') . '</td></tr>';
+    $o .= '</table><h2>Podle dní</h2><table><tr><th>Den</th><th>Návštěvy</th><th>Unikátní</th></tr>';
+    foreach (array_slice($days, 0, 30, true) as $dd => $x) $o .= '<tr><td>' . $e($dd) . '</td><td>' . $x['v'] . '</td><td>' . $x['u'] . '</td></tr>';
+    $o .= '</table><h2>Odkud lidé přišli (30 dní)</h2><table>';
+    foreach (array_slice($ref, 0, 15, true) as $h => $n) $o .= '<tr><td>' . $e($h) . '</td><td>' . $n . '</td></tr>';
+    if (!$ref) $o .= '<tr><td>zatím nic, nebo přímý vstup</td></tr>';
+    echo $o . '</table><p>Dny jsou podle času UTC.</p></body></html>'; exit;
+}
 // přihlášený uživatel: stránka s přehledem
 header('Content-Type: text/html; charset=utf-8');
-echo str_replace('<main>', '<main><div style="text-align:right"><a href="admin.php?a=logout">Odhlásit</a></div>', file_get_contents(__DIR__ . '/admin_ui.html'));
+echo str_replace('<main>', '<main><div style="text-align:right"><a href="admin.php?a=stats">Statistika návštěv</a> | <a href="admin.php?a=logout">Odhlásit</a></div>', file_get_contents(__DIR__ . '/admin_ui.html'));
