@@ -44,7 +44,7 @@
     $('reportForm').querySelector('button').disabled = true;
     repMsg('Odesílám…', '');
     try {
-      const r = await fetch('api/report', { method: 'POST', headers: { 'content-type': 'application/json' },
+      const r = await fetch({{HLASENI_API}}, { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...repTarget, note: $('repNote').value.trim() }) });
       const d = await r.json().catch(() => ({}));
       if (d.ok) { $('repNote').value = ''; repMsg('Díky! Hlášení je odeslané.', 'ok'); }
