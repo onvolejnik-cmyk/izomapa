@@ -83,6 +83,7 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
         'PODTITUL': E(M['podtitul']),
         'HLASENI_API': json.dumps(M.get('hlaseni_api') or 'api/report'),
         'HLASENI': 'true' if M.get('hlaseni') else 'false',
+        'STATISTIKA': (f'<p class="muted">Návštěvnost se měří anonymně službou <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, bez cookies a bez sledování jednotlivců.</p>\n  <script data-goatcounter="https://{M["goatcounter"]}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if M.get('goatcounter') else ''),
         'VITR': 'true' if M.get('vitr') else 'false',
         'POCASI': 'true' if M.get('pocasi') else 'false',
         'LETADLA': 'true' if M.get('letadla', False) else 'false',
