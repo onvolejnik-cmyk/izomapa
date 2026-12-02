@@ -1,0 +1,8 @@
+{
+  "id": "jizda",
+  "name": "Projížďka autem",
+  "version": "0.1.0",
+  "description": "Volná jízda autem po silnicích města (klávesnice nebo dotykové ovládání). Hra pro návštěvníky, není to živý provoz.",
+  "hook": "overlay_hook.py",
+  "scripts": ["jizda.js"]
+}
