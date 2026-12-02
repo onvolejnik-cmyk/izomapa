@@ -2047,7 +2047,8 @@ for h in UP.get('stada', UP.get('herds', [])):
             'typ': typ, 'x': round(hx, 2), 'y': round(hy, 2), 'z': round(hz, 2),
             'n': int(h.get('pocet', h.get('count', 8))),
             'r': round(hr, 1),
-            'mladata': bool(h.get('mladata', True))
+            'mladata': bool(h.get('mladata', True)),
+            **({'barva': str(h['barva'])} if h.get('barva') else {})
         })
 
 # vánoční stromy a kluziště (mesto.json "vanocni_strom", "kluziste"): v zimním renderu jako 3D stavba, prohlížeč nad ně kreslí
