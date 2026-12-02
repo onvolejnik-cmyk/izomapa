@@ -1095,7 +1095,8 @@ function pamModely(W, R, X) {
         const ay = H.y + Math.sin(ang) * dist;
         const az = groundH(ax, ay);
         const facing = (isWinter || isNight) ? ang + (rnd() - 0.5) * 0.8 : rnd() * Math.PI * 2;
-        const colIdx = Math.floor(rnd() * 8);
+        const colIdx0 = Math.floor(rnd() * 8);
+        const colIdx = (H.typ === 'horse' && H.barva === 'vrani') ? 1 : colIdx0;   // vraníci: všichni černí (HORSEC[1])
 
         adultList.push([ax, ay, az, facing, colIdx]);
 
