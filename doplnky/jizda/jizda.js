@@ -109,12 +109,18 @@
       const left = document.createElement('div'); left.style.cssText = 'display:flex;gap:8px'; left.append(pad('◀', 'L'), pad('▶', 'R'));
       const right = document.createElement('div'); right.style.cssText = 'display:flex;gap:8px'; right.append(pad('▲', 'U'), pad('▼', 'D'));
       const stop = document.createElement('button'); stop.type = 'button'; stop.textContent = 'Konec jízdy'; stop.style.cssText = btnCss;
-      const hint = document.createElement('div'); hint.textContent = 'Šipky nebo W A S D: plyn, brzda, zatáčení';
-      hint.style.cssText = 'background:rgba(24,26,32,.85);color:#e9e6dc;padding:5px 9px;border-radius:6px;font-size:12px';
-      const speed = document.createElement('div'); speed.style.cssText = 'color:#f2c66d;font-weight:600'; hint.append(' ', speed);
-      panel.append(left, right, stop);
-      const col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:6px;align-items:flex-start';
-      col.append(hint, panel);
+      const touch = matchMedia('(pointer: coarse)').matches || innerWidth <= 640;
+      const hint = document.createElement('div');
+      hint.style.cssText = 'display:flex;gap:10px;align-items:center;background:rgba(24,26,32,.85);color:#e9e6dc;padding:5px 9px;border-radius:6px;font-size:12px';
+      const hintTxt = document.createElement('span'); hintTxt.textContent = 'Šipky nebo W A S D: plyn, brzda, zatáčení'; hintTxt.hidden = touch;
+      const speed = document.createElement('b'); speed.style.cssText = 'color:#f2c66d;font-size:14px;min-width:4.5em';
+      stop.style.cssText = btnCss + ';padding:6px 10px;margin-left:auto;font-size:13px';
+      hint.append(hintTxt, speed, stop);
+      panel.style.cssText = 'display:flex;gap:10px;align-items:flex-end;justify-content:space-between;width:100%';
+      panel.append(left, right);
+      const col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:8px;align-items:stretch';
+      col.append(hint, panel); panel.hidden = !touch;
+      if (touch) ui.style.cssText += ';left:10px;right:70px;transform:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))';
       ui.append(start, col); col.hidden = true;
       document.body.appendChild(ui);
       const KEYMAP = { ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D', ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R' };
@@ -126,8 +132,7 @@
       window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
       let zoomSet = false, foldOpened = false;
       const begin = () => {
-        car.on = true; car.v = 0; zoomSet = false; start.hidden = true; col.hidden = false; panel.hidden = !matchMedia('(pointer: coarse)').matches && innerWidth > 900;
-        if (panel.hidden) { stop.style.display = 'block'; panel.hidden = false; left.hidden = right.hidden = true; }
+        car.on = true; car.v = 0; zoomSet = false; start.hidden = true; col.hidden = false;
         api.setClickCapture(true);
         const fold = document.getElementById('fold'); if (fold && fold.getAttribute('aria-expanded') === 'true') { foldOpened = true; fold.click(); }   // zasunout panel, ať nepřekáží
         const n = nearest(car.x, car.y, Math.cos(car.a), Math.sin(car.a)); if (n) { car.x = n.x; car.y = n.y; car.a = n.ang; }
