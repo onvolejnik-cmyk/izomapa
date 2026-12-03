@@ -21,7 +21,7 @@
       if (!Object.keys(STAT.d).length) return;
       const out = {};
       for (const [t, o] of Object.entries(STAT.d)) out[t] = Object.fromEntries(Object.entries(o).filter(([, n]) => n).sort((a, c) => c[1] - a[1]).slice(0, t === 'v' || t === 'k' ? 120 : 30));
-      if (navigator.sendBeacon('api/stat', JSON.stringify(out))) STAT.d = {};
+      if (navigator.sendBeacon({{STAT_API}}, JSON.stringify(out))) STAT.d = {};
     };
     setInterval(() => {
       if (document.hidden || Date.now() - STAT.act > 60000) return;     // minuta bez pohybu se nepočítá
@@ -39,7 +39,7 @@
   const heatDni = {{STATISTIKA}} ? (location.hash.match(/heat=(\d+)/) || [])[1] : undefined;
   // #heat připsaný do adresy otevřené mapy stránku nenačte znovu, tak ji načíst
   if ({{STATISTIKA}}) addEventListener('hashchange', () => { if (heatDni === undefined && /heat=\d+/.test(location.hash)) location.reload(); });
-  if (heatDni !== undefined) fetch(`api/stat?dni=${heatDni}`, { cache: 'no-store' }).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((S) => {
+  if (heatDni !== undefined) fetch(`${ {{STAT_API}} }?dni=${heatDni}`, { cache: 'no-store' }).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((S) => {
     const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5';
     $('osd').append(cv);
     // klasická heatmapa: body jako rozmazané skvrny do průhlednosti, pak obarvení podle hustoty (modrá → zelená → žlutá → červená)
@@ -97,4 +97,4 @@
     }
     if (isMobile()) sbal.click();
     box.append(hlava, telo); document.body.append(box);
-  }).catch((e) => console.warn('statistika:', e));
+  }).catch((e) => { console.warn('statistika:', e); if (e === 401) alert('Statistika je jen pro správce: přihlaste se v administraci hlášení a stránku s #heat obnovte.'); });

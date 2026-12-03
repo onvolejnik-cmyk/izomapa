@@ -81,6 +81,7 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
     fill = {
         'TITULEK': E(M['titulek']), 'POPIS': E(M['popis']), 'MESTO': E(M['nazev']), 'H1_A': E(M['h1'][0]), 'H1_B': E(M['h1'][1]),
         'PODTITUL': E(M['podtitul']),
+        'STAT_API': json.dumps(M.get('stat_api') or 'api/stat'),
         'HLASENI_API': json.dumps(M.get('hlaseni_api') or 'api/report'),
         'HLASENI': 'true' if M.get('hlaseni') else 'false',
         'STATISTIKA': 'true' if M.get('statistika') else 'false',
